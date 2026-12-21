@@ -11,13 +11,13 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/gookit/color"
 	"github.com/gorilla/mux"
 	"github.com/sirupsen/logrus"
-	"gopkg.in/gookit/color.v1"
 
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 
 	"github.com/jcostabe/go-demo-3/model"
 	"github.com/prometheus/client_golang/prometheus"
@@ -77,21 +77,21 @@ func getBooks(w http.ResponseWriter, r *http.Request) {
 
 	cur, err := collection.Find(ctx, bson.D{{}}, findOptions)
 	if err != nil {
-		logrus.Fatal(err)
+		logrus.Panic(err)
 	}
 
 	for cur.Next(ctx) {
 		var elem Book
 		err := cur.Decode(&elem)
 		if err != nil {
-			logrus.Fatal(err)
+			logrus.Panic(err)
 		}
 
 		results = append(results, &elem)
 	}
 
 	if err := cur.Err(); err != nil {
-		logrus.Fatal(err)
+		logrus.Panic(err)
 	}
 
 	cur.Close(ctx)
@@ -257,12 +257,18 @@ func getHostInfo(w http.ResponseWriter, r *http.Request) {
 func getVersion(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	cfg = model.DefaultConfiguration()
+	v := cfg.ServiceConfig.Version
 
 	logrus.Infof("Version info")
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 
-	io.WriteString(w, cfg.ServiceConfig.Version)
+	if v == "" {
+		io.WriteString(w, "Version not defined")
+	} else {
+		io.WriteString(w, v)
+	}
+
 	logrus.Infof("Elapsed time of /version: %v", time.Since(start))
 
 }
@@ -291,7 +297,7 @@ func init() {
 func initDb(cfg *model.Config) {
 
 	clientOps := options.Client().ApplyURI(fmt.Sprintf("mongodb://%s:%d", cfg.DatabaseConfig.Host, cfg.DatabaseConfig.Port))
-	client, err := mongo.Connect(ctx, clientOps)
+	client, err := mongo.Connect(clientOps)
 	if err != nil {
 		logrus.Fatal(err)
 	}
@@ -349,7 +355,7 @@ func delayedResponse(w http.ResponseWriter, r *http.Request) {
 	clientConnections.WithLabelValues(cfg.ServiceConfig.Name).Inc()
 	defer func() { recordMetrics(r.URL.Path, r.Method, code, start) }()
 
-	randDuration := rand.Intn(30)
+	randDuration := rand.Intn(3)
 	sleep := time.Duration(randDuration) * time.Second
 	logrus.Infof("Delayed response with a duration of %v", sleep)
 	time.Sleep(sleep)
