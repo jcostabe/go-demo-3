@@ -5,27 +5,30 @@ MAIN := main.go
 CURRENT_PATH := .
 EXTERNAL_PORT := "8080"
 INTERNAL_PORT := "8080"
+CONTAINER_TOOL ?= podman
+
+.DEFAULT_GOAL := build
+
+.PHONY: build_go run_go build push run delete clean
 
 
-buid_go:
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-w -s" -o /go/src/github.com/jcostabe/go-demo/main
+build_go:
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-w -s" -o /out/main .
 
 run_go:
 	go run ${MAIN}
 
 build:
-	docker build -t ${REPO}\/${NAME}\:${VERSION} ${CURRENT_PATH}
+	${CONTAINER_TOOL} build -t ${REPO}\/${NAME}\:${VERSION} ${CURRENT_PATH}
 
 push:
-	docker push ${REPO}\/${NAME}\:${VERSION}
+	${CONTAINER_TOOL} push ${REPO}\/${NAME}\:${VERSION}
 
 run:
-	docker run -d --name ${NAME} -p ${EXTERNAL_PORT}:${INTERNAL_PORT} ${REPO}\/${NAME}\:${VERSION}
+	${CONTAINER_TOOL} run -d --name ${NAME} -p ${EXTERNAL_PORT}:${INTERNAL_PORT} --volume ${PWD}/config:/config ${REPO}\/${NAME}\:${VERSION}
 
 delete:
-	docker rm -f ${NAME}
+	${CONTAINER_TOOL} rm -f ${NAME}
 
 clean:
 	rm -f main
-
-DEFAULT: build

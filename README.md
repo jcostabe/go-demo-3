@@ -1,5 +1,11 @@
 # Go Demo 3 - Using Horinzontal Pod Autoscaler with Custom Metrics
 
+## Prerequisites
+
+Go version: `1.27.5`
+
+Kubernetes: `1.37`
+
 ## Features
 
 - Horizontal Pod Autoscaler using Prometheus custom metrics 

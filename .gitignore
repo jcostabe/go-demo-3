@@ -1,0 +1,20 @@
+# Compiled binary (go build / make clean)
+/main
+
+# Go build and test artifacts
+*.exe
+*.test
+*.out
+coverage.*
+/bin/
+/dist/
+
+# Local environment files
+.env
+.env.*
+
+# Editor / OS files
+.idea/
+.vscode/
+*.swp
+.DS_Store

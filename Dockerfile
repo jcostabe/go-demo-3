@@ -1,35 +1,26 @@
-FROM golang:1.15.3-alpine3.12 AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS builder
 
-RUN apk update \
-     && apk add --no-cache git
+WORKDIR /src
 
-ENV USER=gouser
-ENV UID=1000    
+COPY go.mod go.sum ./
 
-RUN adduser \
-    --disabled-password \
-    --gecos "" \
-    --home "/empty" \
-    --shell "/sbin/nologin" \    
-    --no-create-home \
-    --uid "$UID" \
-    "$USER"
+RUN go mod download
 
-WORKDIR /go/src/github.com/jcostabe/go-demo/
+COPY . .
 
-COPY main.go .
+ARG TARGETOS TARGETARCH
 
-RUN go get -d -v
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+    go build -trimpath -ldflags="-w -s" -o /out/main .
 
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-w -s" -o /go/src/github.com/jcostabe/go-demo/main
+FROM gcr.io/distroless/static-debian12:nonroot
 
-FROM scratch
+WORKDIR /app
 
-COPY --from=builder /etc/passwd /etc/passwd
-COPY --from=builder /etc/group /etc/group
+COPY --from=builder /out/main /app/main
 
-COPY --from=builder /go/src/github.com/jcostabe/go-demo/main /go/src/github.com/jcostabe/go-demo/main
+EXPOSE 8080
 
-USER gouser:gouser
+USER nonroot:nonroot
 
-ENTRYPOINT [ "/go/src/github.com/jcostabe/go-demo/main" ]  
+ENTRYPOINT ["/app/main"]
