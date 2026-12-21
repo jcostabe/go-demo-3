@@ -7,7 +7,7 @@ EXTERNAL_PORT := "8080"
 INTERNAL_PORT := "8080"
 
 
-buid_go:
+build_go:
 	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-w -s" -o /go/src/github.com/jcostabe/go-demo/main
 
 run_go:
