@@ -13,5 +13,8 @@ spec:
   metrics:
   - type: Pods
     pods:
-      metricName: active_connections
-      targetAverageValue: 10
+      metric:
+        name: active_connections
+      target:
+        type: AverageValue
+        averageValue: "10"
