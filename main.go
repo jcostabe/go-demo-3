@@ -53,11 +53,11 @@ var (
 )
 
 type Book struct {
-	ID     string  `bson: "id"`
-	Isbn   string  `bson: "isbn"`
-	Title  string  `bson: "title"`
-	Price  string  `bson: "price"`
-	Author *Author `bson: "author"`
+	ID     string  `bson:"id"`
+	Isbn   string  `bson:"isbn"`
+	Title  string  `bson:"title"`
+	Price  string  `bson:"price"`
+	Author *Author `bson:"author"`
 }
 
 type Author struct {
@@ -160,7 +160,7 @@ func createBook(w http.ResponseWriter, r *http.Request) {
 
 	json.NewEncoder(w).Encode("Book entry created successfully")
 
-	logrus.Infof("Book had been inserted: ", insertResult.InsertedID)
+	logrus.Infof("Book had been inserted: %v", insertResult.InsertedID)
 	logrus.Infof("Elapsed time of /api/books response: %v", time.Since(start))
 
 }
@@ -344,7 +344,7 @@ func insertInitialData() {
 
 	insertManyResult, _ := collection.InsertMany(ctx, books)
 
-	logrus.Infof("Inserted multiple documents: ", insertManyResult.InsertedIDs)
+	logrus.Infof("Inserted multiple documents: %v", insertManyResult.InsertedIDs)
 
 }
 
