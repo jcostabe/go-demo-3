@@ -1,0 +1,31 @@
+# Version control
+.git
+.gitignore
+
+# Compiled binary and build/test artifacts
+main
+*.exe
+*.test
+*.out
+coverage.*
+bin/
+dist/
+
+# Docker / deployment files (not needed inside the image)
+Dockerfile
+.dockerignore
+docker-compose.yaml
+k8s/
+kustomize/
+Makefile
+
+# Docs and notes
+*.md
+
+# Local environment and editor files
+.env
+.env.*
+.idea/
+.vscode/
+*.swp
+.DS_Store
