@@ -1,6 +1,6 @@
 package model
 
-import(
+import (
 	"fmt"
 	"github.com/spf13/viper"
 	"os"
@@ -13,7 +13,7 @@ type Config struct {
 }
 
 type ServiceConfig struct {
-	Name string
+	Name    string
 	Version string
 }
 
@@ -35,7 +35,7 @@ func DefaultConfiguration() *Config {
 	return &Config{
 		Environment: viper.GetString("environment"),
 		ServiceConfig: ServiceConfig{
-			Name: viper.GetString("serviceName"),
+			Name:    viper.GetString("serviceName"),
 			Version: os.ExpandEnv(viper.GetString("version")),
 		},
 		DatabaseConfig: DatabaseConfig{
@@ -44,7 +44,3 @@ func DefaultConfiguration() *Config {
 		},
 	}
 }
-
-
-	
-

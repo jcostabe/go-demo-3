@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"net/http"
@@ -13,7 +13,8 @@ func TestAliveMethod(t *testing.T) {
 	}
 
 	rr := httptest.NewRecorder()
-	handler := http.HandlerFunc(healthCheckHandler)
+	h := New(nil, nil)
+	handler := http.HandlerFunc(h.HealthCheckHandler)
 
 	handler.ServeHTTP(rr, req)
 
