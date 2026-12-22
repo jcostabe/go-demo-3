@@ -18,6 +18,8 @@ docker-compose.yaml
 k8s/
 kustomize/
 Makefile
+.github/
+.golangci.yml
 
 # Docs and notes
 *.md
