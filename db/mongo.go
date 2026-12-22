@@ -9,9 +9,6 @@ import (
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
-//var databaseName = "bookstore"
-//var collection = "books"
-
 func Connect(ctx context.Context, cfg *model.Config) (*mongo.Collection, error) {
 
 	clientOps := options.Client().ApplyURI(fmt.Sprintf("mongodb://%s:%d", cfg.DatabaseConfig.Host, cfg.DatabaseConfig.Port))
@@ -24,16 +21,6 @@ func Connect(ctx context.Context, cfg *model.Config) (*mongo.Collection, error) 
 	}
 	return client.Database("bookstore").Collection("books"), nil
 }
-
-// Check the connections
-// err = client.Ping(r.Context(), nil)
-// if err != nil {
-// 	logrus.Fatal(err)
-// }
-
-//insertInitialData()
-
-//}
 
 func Seed(ctx context.Context, col *mongo.Collection) ([]any, error) {
 	books := []interface{}{
