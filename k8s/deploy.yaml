@@ -42,11 +42,11 @@ spec:
           mountPath: /config
         readinessProbe:
           httpGet:
-            path: /isAlive
+            path: /readyz
             port: 8080
         livenessProbe:
           httpGet:
-            path: /isAlive
+            path: /livez
             port: 8080
           initialDelaySeconds: 10
           periodSeconds: 30
