@@ -9,7 +9,7 @@ spec:
     - port: 27017
   selector:
     app: mongodb
-    tier: mongodb
+    tier: db
   clusterIP: None
 ---
 apiVersion: apps/v1
@@ -22,14 +22,14 @@ spec:
   selector:
     matchLabels:
       app: mongodb
-      tier: mongodb
+      tier: db
   strategy:
     type: Recreate
   template:
     metadata:
       labels:
         app: mongodb
-        tier: mongodb
+        tier: db
     spec:
       containers:
       - image: mongo:8.3.18
