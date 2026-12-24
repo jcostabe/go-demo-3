@@ -25,18 +25,7 @@ func init() {
 	})
 }
 
-// debug mode for production environment
-/*func init() {
-    profile := flag.String("profile", "test", "Environment profile")
-	if *profile == "dev" {
-		logrus.SetFormatter(&logrus.TextFormatter{
-			TimestampFormat: "2006-01-02T15:04:05.000",
-			FullTimestamp: true,
-		})
-	} else {
-		logrus.SetFormatter(&logrus.JSONFormatter{})
-	}
-}*/
+// TODO: Added LOG LEVEL for the application
 
 func initRestService(h *handler.Handler, cfg *configuration.Config) {
 
@@ -57,14 +46,14 @@ func initRestService(h *handler.Handler, cfg *configuration.Config) {
 
 	r.Path("/metrics").Handler(promhttp.Handler())
 
-	r.HandleFunc("/api/books", h.GetBooks).Methods("GET")
-	r.HandleFunc("/api/books/{isbn}", h.GetBook).Methods("GET")
+	r.HandleFunc("/api/v1/books", h.GetBooks).Methods("GET")
+	r.HandleFunc("/api/v1/books/{isbn}", h.GetBook).Methods("GET")
 
-	r.HandleFunc("/api/books", h.CreateBook).Methods("POST")
-	r.HandleFunc("/api/books/{isbn}", h.UpdateBook).Methods("PUT")
+	r.HandleFunc("/api/v1/books", h.CreateBook).Methods("POST")
+	r.HandleFunc("/api/v1/books/{isbn}", h.UpdateBook).Methods("PUT")
 
-	r.HandleFunc("/api/deletebook", h.DeleteBook).Methods("DELETE")
-	r.HandleFunc("/api/deletebooks", h.DeleteBooks).Methods("DELETE")
+	r.HandleFunc("/api/v1/deletebook", h.DeleteBook).Methods("DELETE")
+	r.HandleFunc("/api/v1/deletebooks", h.DeleteBooks).Methods("DELETE")
 
 	logrus.Fatal(http.ListenAndServe(":8080", r))
 
