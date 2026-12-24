@@ -1,7 +1,7 @@
 VERSION := 1.0
 REPO := jcostabe
 NAME := go-demo-3
-MAIN := main.go
+MAIN := ./cmd/go-demo-3/main.go
 CURRENT_PATH := .
 EXTERNAL_PORT := "8080"
 INTERNAL_PORT := "8080"
@@ -13,7 +13,7 @@ CONTAINER_TOOL ?= podman
 
 
 build_go:
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-w -s" -o /out/main .
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-w -s" -o /out/main ${MAIN}
 
 run_go:
 	go run ${MAIN}

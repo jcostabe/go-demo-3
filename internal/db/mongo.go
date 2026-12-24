@@ -4,12 +4,13 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/jcostabe/go-demo-3/model"
+	"github.com/jcostabe/go-demo-3/internal/configuration"
+	"github.com/jcostabe/go-demo-3/internal/model"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
-func Connect(ctx context.Context, cfg *model.Config) (*mongo.Collection, error) {
+func Connect(ctx context.Context, cfg *configuration.Config) (*mongo.Collection, error) {
 
 	clientOps := options.Client().ApplyURI(fmt.Sprintf("mongodb://%s:%d", cfg.DatabaseConfig.Host, cfg.DatabaseConfig.Port))
 	client, err := mongo.Connect(clientOps)

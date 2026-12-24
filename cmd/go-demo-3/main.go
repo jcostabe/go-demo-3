@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	_ "embed"
 	"fmt"
 	"net/http"
 	"runtime"
@@ -10,17 +9,13 @@ import (
 	"github.com/gorilla/mux"
 	"github.com/sirupsen/logrus"
 
-	"github.com/jcostabe/go-demo-3/db"
-	"github.com/jcostabe/go-demo-3/handlers"
-	"github.com/jcostabe/go-demo-3/model"
+	"github.com/jcostabe/go-demo-3/internal/assets"
+	"github.com/jcostabe/go-demo-3/internal/configuration"
+	"github.com/jcostabe/go-demo-3/internal/db"
+	"github.com/jcostabe/go-demo-3/internal/handler"
+	"github.com/jcostabe/go-demo-3/internal/middleware"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
-
-var cfg *model.Config
-var ctx = context.TODO()
-
-//go:embed assets/banner.txt
-var banner string
 
 func init() {
 
@@ -43,14 +38,17 @@ func init() {
 	}
 }*/
 
-func initRestService(h *handlers.Handler) {
+func initRestService(h *handler.Handler, cfg *configuration.Config) {
 
 	r := mux.NewRouter()
+	r.Use(middleware.Logging)
+	r.Use(middleware.Metrics(cfg.Name))
 
 	logrus.Infof("Application up & running!")
 
 	// Route handlers / Endpoints
-	r.HandleFunc("/isAlive", h.HealthCheckHandler).Methods("GET")
+	r.HandleFunc("/livez", h.HealthCheckHandler).Methods("GET")
+	r.HandleFunc("/readyz", h.CheckDependencies).Methods("GET")
 	r.HandleFunc("/info", h.GetHostInfo).Methods("GET")
 	r.HandleFunc("/version", h.GetVersion).Methods("GET")
 
@@ -61,8 +59,10 @@ func initRestService(h *handlers.Handler) {
 
 	r.HandleFunc("/api/books", h.GetBooks).Methods("GET")
 	r.HandleFunc("/api/books/{isbn}", h.GetBook).Methods("GET")
+
 	r.HandleFunc("/api/books", h.CreateBook).Methods("POST")
 	r.HandleFunc("/api/books/{isbn}", h.UpdateBook).Methods("PUT")
+
 	r.HandleFunc("/api/deletebook", h.DeleteBook).Methods("DELETE")
 	r.HandleFunc("/api/deletebooks", h.DeleteBooks).Methods("DELETE")
 
@@ -72,10 +72,10 @@ func initRestService(h *handlers.Handler) {
 
 func main() {
 
-	ctx = context.Background()
-	cfg = model.DefaultConfiguration()
+	ctx := context.Background()
+	cfg := configuration.DefaultConfiguration()
 
-	fmt.Println(banner)
+	fmt.Println(assets.Banner)
 	fmt.Printf("Service: %s Version: %s Config profile: %s\n", cfg.ServiceConfig.Name, cfg.ServiceConfig.Version, cfg.Environment)
 	fmt.Println(runtime.Version())
 
@@ -92,7 +92,7 @@ func main() {
 	}
 	logrus.Infof("Inserted multiple documents: %v", ids)
 
-	h := handlers.New(cfg, col)
-	initRestService(h)
+	h := handler.New(cfg, col)
+	initRestService(h, cfg)
 
 }

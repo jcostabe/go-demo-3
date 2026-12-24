@@ -11,7 +11,7 @@ COPY . .
 ARG TARGETOS TARGETARCH
 
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
-    go build -trimpath -ldflags="-w -s" -o /out/main .
+    go build -trimpath -ldflags="-w -s" -o /out/main ./cmd/go-demo-3
 
 FROM gcr.io/distroless/static-debian12:nonroot
 
